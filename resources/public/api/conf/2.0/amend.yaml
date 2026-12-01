@@ -26,6 +26,7 @@ parameters:
   - $ref: './common/headers.yaml#/components/parameters/testScenarioHeader'
 
 requestBody:
+  required: true
   content:
     application/json:
       schema:
