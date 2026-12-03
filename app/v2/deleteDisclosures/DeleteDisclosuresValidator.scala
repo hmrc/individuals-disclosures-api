@@ -17,17 +17,23 @@
 package v2.deleteDisclosures
 
 import api.controllers.validators.Validator
-import api.controllers.validators.resolvers.ResolveNino
-import api.models.domain.TaxYear
+import api.controllers.validators.resolvers.{ResolveNino, ResolveTaxYear}
 import api.models.errors.MtdError
 import cats.data.Validated
+import cats.implicits.catsSyntaxTuple2Semigroupal
+import config.AppConfig
 import v2.deleteDisclosures.model.request.DeleteDisclosuresRequestData
 
-import javax.inject.Inject
+import javax.inject.{Inject, Singleton}
 
-class DeleteDisclosuresValidator @Inject() (nino: String, taxYear: String) extends Validator[DeleteDisclosuresRequestData] {
+@Singleton
+class DeleteDisclosuresValidator @Inject() (nino: String, taxYear: String)(implicit appConfig: AppConfig)
+    extends Validator[DeleteDisclosuresRequestData] {
 
   def validate: Validated[Seq[MtdError], DeleteDisclosuresRequestData] =
-    ResolveNino(nino).map(validNino => DeleteDisclosuresRequestData(validNino, TaxYear.fromMtd(taxYear)))
+    (
+      ResolveNino(nino),
+      ResolveTaxYear(minimumTaxYear = appConfig.minimumPermittedTaxYear, value = taxYear, error = None, path = None)
+    ).mapN(DeleteDisclosuresRequestData.apply)
 
 }

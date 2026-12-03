@@ -16,30 +16,36 @@
 
 package v2.deleteDisclosures
 
-import api.controllers.validators.{AlwaysErrorsValidator, Validator}
+import api.controllers.validators.Validator
 import config.MockAppConfig
 import support.UnitSpec
 import v2.deleteDisclosures.model.request.DeleteDisclosuresRequestData
 
 class DeleteDisclosuresValidatorFactorySpec extends UnitSpec with MockAppConfig {
 
-  private def validatorFor(taxYear: String): Validator[DeleteDisclosuresRequestData] =
-    new DeleteDisclosuresValidatorFactory().validator(nino = "ignoredNino", taxYear = taxYear)
+  private val validNino      = "AA123456A"
+  private val validTaxYear   = "2021-22"
+  private val invalidNino    = "not-a-nino"
+  private val invalidTaxYear = "not-a-tax-year"
+
+  val validatorFactory = new DeleteDisclosuresValidatorFactory
 
   private trait Test {
     MockedAppConfig.minimumPermittedTaxYear.returns(2022).anyNumberOfTimes()
   }
 
-  "DeleteDisclosuresValidatorFactory" when {
-    "given a request corresponding to a Def1 schema" should {
-      "return a Def1 validator" in new Test {
-        validatorFor("2026-27") shouldBe a[DeleteDisclosuresValidator]
-      }
-    }
+  "DeleteDisclosuresValidatorFactory" should {
+    "return the validator" when {
+      "given any valid request" in new Test {
+        val result: Validator[DeleteDisclosuresRequestData] = validatorFactory.validator(validNino, validTaxYear)
 
-    "given a request where no valid schema could be determined" should {
-      "return a validator returning the errors" in new Test {
-        validatorFor("BAD_TAX_YEAR") shouldBe an[AlwaysErrorsValidator]
+        result shouldBe a[DeleteDisclosuresValidator]
+      }
+
+      "given any invalid request" in new Test {
+        val result: Validator[DeleteDisclosuresRequestData] = validatorFactory.validator(invalidNino, invalidTaxYear)
+
+        result shouldBe a[DeleteDisclosuresValidator]
       }
     }
   }

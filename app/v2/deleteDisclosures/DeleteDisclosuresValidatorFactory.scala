@@ -17,12 +17,13 @@
 package v2.deleteDisclosures
 
 import api.controllers.validators.Validator
+import config.AppConfig
 import v2.deleteDisclosures.model.request.DeleteDisclosuresRequestData
 
-import javax.inject.Singleton
+import javax.inject.{Inject, Singleton}
 
 @Singleton
-class DeleteDisclosuresValidatorFactory {
+class DeleteDisclosuresValidatorFactory @Inject() (implicit appConfig: AppConfig) {
 
   def validator(nino: String, taxYear: String): Validator[DeleteDisclosuresRequestData] =
     DeleteDisclosuresValidator(nino, taxYear)
