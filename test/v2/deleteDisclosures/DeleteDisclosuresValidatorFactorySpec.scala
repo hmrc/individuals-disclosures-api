@@ -19,7 +19,6 @@ package v2.deleteDisclosures
 import api.controllers.validators.{AlwaysErrorsValidator, Validator}
 import config.MockAppConfig
 import support.UnitSpec
-import v2.deleteDisclosures.def1.Def1_DeleteDisclosuresValidator
 import v2.deleteDisclosures.model.request.DeleteDisclosuresRequestData
 
 class DeleteDisclosuresValidatorFactorySpec extends UnitSpec with MockAppConfig {
@@ -34,7 +33,7 @@ class DeleteDisclosuresValidatorFactorySpec extends UnitSpec with MockAppConfig 
   "DeleteDisclosuresValidatorFactory" when {
     "given a request corresponding to a Def1 schema" should {
       "return a Def1 validator" in new Test {
-        validatorFor("2026-27") shouldBe a[Def1_DeleteDisclosuresValidator]
+        validatorFor("2026-27") shouldBe a[DeleteDisclosuresValidator]
       }
     }
 

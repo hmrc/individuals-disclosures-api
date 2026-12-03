@@ -14,12 +14,20 @@
  * limitations under the License.
  */
 
-package v2.deleteDisclosures.def1.model.request
+package v2.deleteDisclosures
 
-import api.models.domain.{Nino, TaxYear}
-import v2.deleteDisclosures.DeleteDisclosuresSchema
+import api.controllers.validators.Validator
+import api.controllers.validators.resolvers.ResolveNino
+import api.models.domain.TaxYear
+import api.models.errors.MtdError
+import cats.data.Validated
 import v2.deleteDisclosures.model.request.DeleteDisclosuresRequestData
 
-case class Def1_DeleteDisclosuresRequestData(nino: Nino, taxYear: TaxYear) extends DeleteDisclosuresRequestData {
-  val schema: DeleteDisclosuresSchema = DeleteDisclosuresSchema.Def1
+import javax.inject.Inject
+
+class DeleteDisclosuresValidator @Inject() (nino: String, taxYear: String) extends Validator[DeleteDisclosuresRequestData] {
+
+  def validate: Validated[Seq[MtdError], DeleteDisclosuresRequestData] =
+    ResolveNino(nino).map(validNino => DeleteDisclosuresRequestData(validNino, TaxYear.fromMtd(taxYear)))
+
 }

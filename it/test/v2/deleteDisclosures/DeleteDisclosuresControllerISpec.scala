@@ -23,7 +23,7 @@ import play.api.libs.ws.DefaultBodyReadables.readableAsString
 import play.api.libs.ws.{WSRequest, WSResponse}
 import play.api.test.Helpers.*
 
-class Def1_DeleteDisclosuresControllerISpec extends IntegrationBaseSpec {
+class DeleteDisclosuresControllerISpec extends IntegrationBaseSpec {
 
   private trait Test {
     val nino: String    = "AA123456A"

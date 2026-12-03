@@ -14,14 +14,14 @@
  * limitations under the License.
  */
 
-package v2.deleteDisclosures.def1
+package v2.deleteDisclosures
 
 import api.models.domain.{Nino, TaxYear}
 import api.models.errors.{ErrorWrapper, NinoFormatError}
 import support.UnitSpec
-import v2.deleteDisclosures.def1.model.request.Def1_DeleteDisclosuresRequestData
+import v2.deleteDisclosures.model.request.DeleteDisclosuresRequestData
 
-class Def1_DeleteDisclosuresValidatorSpec extends UnitSpec {
+class DeleteDisclosuresValidatorSpec extends UnitSpec {
 
   private implicit val correlationId: String = "1234"
 
@@ -31,12 +31,12 @@ class Def1_DeleteDisclosuresValidatorSpec extends UnitSpec {
   private val parsedNino: Nino       = Nino(validNino)
   private val parsedTaxYear: TaxYear = TaxYear.fromMtd(validTaxYear)
 
-  private def validate(nino: String) = new Def1_DeleteDisclosuresValidator(nino, validTaxYear).validateAndWrapResult()
+  private def validate(nino: String) = new DeleteDisclosuresValidator(nino, validTaxYear).validateAndWrapResult()
 
-  "Def1_DeleteDisclosuresValidator" should {
+  "DeleteDisclosuresValidator" should {
     "return the parsed domain object" when {
       "a valid request is supplied" in {
-        validate(validNino) shouldBe Right(Def1_DeleteDisclosuresRequestData(parsedNino, parsedTaxYear))
+        validate(validNino) shouldBe Right(DeleteDisclosuresRequestData(parsedNino, parsedTaxYear))
       }
     }
 

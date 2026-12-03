@@ -17,26 +17,14 @@
 package v2.deleteDisclosures
 
 import api.controllers.validators.Validator
-import api.models.errors.MtdError
-import cats.data.Validated
-import cats.data.Validated.{Invalid, Valid}
-import config.AppConfig
-import v2.deleteDisclosures.DeleteDisclosuresSchema.*
-import v2.deleteDisclosures.def1.Def1_DeleteDisclosuresValidator
 import v2.deleteDisclosures.model.request.DeleteDisclosuresRequestData
 
-import javax.inject.{Inject, Singleton}
+import javax.inject.Singleton
 
 @Singleton
-class DeleteDisclosuresValidatorFactory @Inject() (implicit appConfig: AppConfig) {
+class DeleteDisclosuresValidatorFactory {
 
-  def validator(nino: String, taxYear: String): Validator[DeleteDisclosuresRequestData] = {
-    val schema: Validated[Seq[MtdError], DeleteDisclosuresSchema] = schemaFor(taxYear)
-
-    schema match {
-      case Valid(Def1)     => new Def1_DeleteDisclosuresValidator(nino, taxYear)
-      case Invalid(errors) => Validator.returningErrors(errors)
-    }
-  }
+  def validator(nino: String, taxYear: String): Validator[DeleteDisclosuresRequestData] =
+    DeleteDisclosuresValidator(nino, taxYear)
 
 }
