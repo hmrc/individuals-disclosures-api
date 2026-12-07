@@ -21,14 +21,13 @@ import api.models.domain.{Nino, TaxYear}
 import api.models.errors.*
 import api.models.outcomes.ResponseWrapper
 import api.services.{ServiceOutcome, ServiceSpec}
-import v2.deleteDisclosures.def1.model.request.Def1_DeleteDisclosuresRequestData
 import v2.deleteDisclosures.model.request.DeleteDisclosuresRequestData
 
 import scala.concurrent.Future
 
 class DeleteDisclosuresServiceSpec extends ServiceSpec {
 
-  private val requestData: DeleteDisclosuresRequestData = Def1_DeleteDisclosuresRequestData(
+  private val requestData: DeleteDisclosuresRequestData = DeleteDisclosuresRequestData(
     nino = Nino("AA123456A"),
     taxYear = TaxYear.fromMtd("2026-27")
   )

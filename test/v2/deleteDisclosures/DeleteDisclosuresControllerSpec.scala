@@ -24,7 +24,6 @@ import api.models.outcomes.ResponseWrapper
 import play.api.Configuration
 import play.api.libs.json.JsValue
 import play.api.mvc.Result
-import v2.deleteDisclosures.def1.model.request.Def1_DeleteDisclosuresRequestData
 import v2.deleteDisclosures.model.request.DeleteDisclosuresRequestData
 
 import scala.concurrent.ExecutionContext.Implicits.global
@@ -38,7 +37,7 @@ class DeleteDisclosuresControllerSpec
 
   private val taxYear: String = "2026-27"
 
-  private val requestData: DeleteDisclosuresRequestData = Def1_DeleteDisclosuresRequestData(
+  private val requestData: DeleteDisclosuresRequestData = DeleteDisclosuresRequestData(
     nino = Nino(nino),
     taxYear = TaxYear.fromMtd(taxYear)
   )

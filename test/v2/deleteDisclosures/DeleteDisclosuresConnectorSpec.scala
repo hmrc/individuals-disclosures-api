@@ -21,7 +21,6 @@ import api.models.domain.{Nino, TaxYear}
 import api.models.errors.{DownstreamErrorCode, DownstreamErrors}
 import api.models.outcomes.ResponseWrapper
 import uk.gov.hmrc.http.StringContextOps
-import v2.deleteDisclosures.def1.model.request.Def1_DeleteDisclosuresRequestData
 import v2.deleteDisclosures.model.request.DeleteDisclosuresRequestData
 
 import scala.concurrent.Future
@@ -31,7 +30,7 @@ class DeleteDisclosuresConnectorSpec extends ConnectorSpec {
   private val nino: Nino       = Nino("AA123456A")
   private val taxYear: TaxYear = TaxYear.fromMtd("2026-27")
 
-  private val requestData: DeleteDisclosuresRequestData = Def1_DeleteDisclosuresRequestData(
+  private val requestData: DeleteDisclosuresRequestData = DeleteDisclosuresRequestData(
     nino = nino,
     taxYear = taxYear
   )

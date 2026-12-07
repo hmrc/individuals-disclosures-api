@@ -63,8 +63,6 @@ object TaxYear {
 
   val tysTaxYear: Int = 2024
 
-  val minimumTaxYear = new TaxYear("2018")
-
   /** UK tax year starts on 6 April.
     */
   private val taxYearMonthStart = 4
@@ -101,7 +99,7 @@ object TaxYear {
   def fromDownstream(taxYear: String): TaxYear =
     new TaxYear(taxYear)
 
-  type TodaySupplier = () => LocalDate
+  private type TodaySupplier = () => LocalDate
 
   def currentTaxYear()(implicit todaySupplier: TodaySupplier = () => today()): TaxYear = {
     val today            = todaySupplier()
