@@ -202,12 +202,12 @@ class AuthorisedControllerSpec extends ControllerBaseSpec with MockAppConfig {
 
     lazy val controller = new TestController()
 
-    protected def supportingAgentsfeatureEnabled: Boolean = true
+    protected def supportingAgentsFeatureEnabled: Boolean = true
 
     protected def endpointAllowsSupportingAgents: Boolean = true
 
     MockedAppConfig.featureSwitches.anyNumberOfTimes() returns Configuration(
-      "supporting-agents-access-control.enabled" -> supportingAgentsfeatureEnabled
+      "supporting-agents-access-control.enabled" -> supportingAgentsFeatureEnabled
     )
 
     MockedAppConfig
