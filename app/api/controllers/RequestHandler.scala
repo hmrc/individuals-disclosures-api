@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,7 @@
 
 package api.controllers
 
+import api.controllers.ResultHeaders.withStandardApiHeaders
 import api.controllers.validators.Validator
 import api.models.errors.{ErrorWrapper, InternalError}
 import api.models.outcomes.ResponseWrapper
@@ -97,7 +98,7 @@ object RequestHandler {
     // Scoped as a private delegate so as to keep the logic completely separate from the configuration
     private object Delegate extends RequestHandler with Logging with RequestContextImplicits {
 
-      implicit class Response(result: Result)(implicit appConfig: AppConfig, apiVersion: Version) {
+      extension (result: Result)(using appConfig: AppConfig, apiVersion: Version) {
 
         private def withDeprecationHeaders: List[(String, String)] =
           appConfig.deprecationFor(apiVersion) match {
@@ -112,13 +113,7 @@ object RequestHandler {
           }
 
         def withApiHeaders(correlationId: String, responseHeaders: (String, String)*): Result = {
-          val headers =
-            responseHeaders ++
-              List(
-                "X-CorrelationId" -> correlationId
-              ) ++ withDeprecationHeaders
-
-          result.copy(header = result.header.copy(headers = result.header.headers ++ headers))
+          result.withStandardApiHeaders(correlationId).withHeaders(responseHeaders ++ withDeprecationHeaders*)
         }
 
       }

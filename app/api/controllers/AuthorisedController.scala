@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -16,6 +16,8 @@
 
 package api.controllers
 
+import api.controllers.RequestContext.CorrelationIdKey
+import api.controllers.ResultHeaders.withStandardApiHeaders
 import api.models.auth.UserDetails
 import api.models.errors.MtdError
 import api.services.{EnrolmentsAuthService, MtdIdLookupService}
@@ -23,6 +25,7 @@ import config.{AppConfig, FeatureSwitches}
 import play.api.mvc.*
 import uk.gov.hmrc.http.HeaderCarrier
 import uk.gov.hmrc.play.bootstrap.backend.controller.BackendController
+import utils.IdGenerator
 
 import scala.concurrent.{ExecutionContext, Future}
 
@@ -35,6 +38,7 @@ abstract class AuthorisedController(
 
   val authService: EnrolmentsAuthService
   val lookupService: MtdIdLookupService
+  val idGenerator: IdGenerator
 
   val endpointName: String
 
@@ -55,7 +59,7 @@ abstract class AuthorisedController(
         mtdId: String,
         request: Request[A],
         block: UserRequest[A] => Future[Result]
-    )(implicit headerCarrier: HeaderCarrier): Future[Result] = {
+    )(implicit headerCarrier: HeaderCarrier, correlationId: String): Future[Result] = {
 
       authService.authorised(mtdId, endpointAllowsSupportingAgents).flatMap[Result] {
         case Right(userDetails) =>
@@ -68,16 +72,20 @@ abstract class AuthorisedController(
     override def invokeBlock[A](request: Request[A], block: UserRequest[A] => Future[Result]): Future[Result] = {
 
       implicit val headerCarrier: HeaderCarrier = hc(request)
+      implicit val correlationId: String        = request.attrs.get(CorrelationIdKey).getOrElse(idGenerator.generateCorrelationId)
+      val requestWithCorrelationId: Request[A]  = request.addAttr(CorrelationIdKey, correlationId)
 
       lookupService.lookup(nino).flatMap[Result] {
         case Right(mtdId) =>
-          invokeBlockWithAuthCheck(mtdId, request, block)
+          invokeBlockWithAuthCheck(mtdId, requestWithCorrelationId, block)
         case Left(mtdError) =>
           errorResponse(mtdError)
       }
     }
 
-    private def errorResponse[A](mtdError: MtdError): Future[Result] = Future.successful(Status(mtdError.httpStatus)(mtdError.asJson))
+    private def errorResponse[A](mtdError: MtdError)(implicit correlationId: String): Future[Result] =
+      Future.successful(Status(mtdError.httpStatus)(mtdError.asJson).withStandardApiHeaders(correlationId))
+
   }
 
 }
