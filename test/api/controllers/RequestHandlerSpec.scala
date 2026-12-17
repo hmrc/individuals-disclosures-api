@@ -1,5 +1,5 @@
 /*
- * Copyright 2023 HM Revenue & Customs
+ * Copyright 2026 HM Revenue & Customs
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -57,8 +57,9 @@ class RequestHandlerSpec
 
   private val generatedCorrelationId = "generatedCorrelationId"
   private val serviceCorrelationId   = "serviceCorrelationId"
-  private val userDetails            = UserDetails("mtdId", "Individual", Some("agentReferenceNumber"))
   private val mockService            = mock[DummyService]
+
+  private val userDetails: UserDetails = UserDetails("mtdId", "Individual", Some("agentReferenceNumber"))
 
   private def service =
     (mockService.service(_: Input.type)(_: RequestContext, _: ExecutionContext)).expects(Input, *, *)
@@ -71,9 +72,9 @@ class RequestHandlerSpec
   implicit val endpointLogContext: EndpointLogContext =
     EndpointLogContext(controllerName = "SomeController", endpointName = "someEndpoint")
 
-  implicit val hc: HeaderCarrier                               = HeaderCarrier()
-  implicit val ctx: RequestContext                             = RequestContext.from(mockIdGenerator, endpointLogContext)
   private val fakeRequest: FakeRequest[AnyContentAsEmpty.type] = FakeRequest().withHeaders(HeaderNames.ACCEPT -> "application/vnd.hmrc.2.0+json")
+  implicit val hc: HeaderCarrier                               = HeaderCarrier()
+  implicit val ctx: RequestContext                             = RequestContext.from(mockIdGenerator, endpointLogContext)(hc, fakeRequest)
   implicit val userRequest: UserRequest[AnyContent]            = UserRequest[AnyContent](userDetails, fakeRequest)
   implicit val appConfig: AppConfig                            = mockAppConfig
   implicit val apiVersion: Version                             = Version(userRequest)
